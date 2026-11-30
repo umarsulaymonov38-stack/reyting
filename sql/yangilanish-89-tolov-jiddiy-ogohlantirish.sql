@@ -11,11 +11,16 @@ alter table public.push_queue add constraint push_queue_kind_check
 create or replace function public.pay_warn_now(p_class bigint default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare t date := (now() at time zone 'Asia/Tashkent')::date; m date := date_trunc('month', t)::date;
-        due int := coalesce((select tolov_due from public.sms_config where id = 1), 5);
+        due int := 5;
         late int; q int; unp int; nopush int; nm date := t + (8 - extract(isodow from t)::int);
         oy text[] := array['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 begin
   if public.yk_role() <> 'admin' then raise exception 'Faqat admin' using errcode = '42501'; end if;
+  -- to'lov muddati: SMS sozlamasi bo'lsa shundan, bo'lmasa 5-sana
+  if to_regclass('public.sms_config') is not null then
+    execute 'select tolov_due from public.sms_config where id = 1' into due;
+    due := coalesce(due, 5);
+  end if;
   late := extract(day from t)::int - due;
   if extract(month from t) in (6, 7, 8) then raise exception 'Yozgi ta''til — to''lov ogohlantirishi yuborilmaydi'; end if;
   if late < 1 then raise exception 'To''lov muddati (har oyning %-sanasi) hali o''tmagan', due; end if;

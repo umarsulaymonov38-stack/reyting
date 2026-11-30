@@ -709,6 +709,10 @@ const fdt=t=>new Date(t).toLocaleString('en-GB',{timeZone:TZ,day:'2-digit',month
 const payW52=()=>{const d=new Date(nowT().d+'T12:00:00Z'),w=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+8-w);const mn=d.getUTCDate()+'-'+UZM[d.getUTCMonth()];
  return `<p style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:rgba(194,65,12,.1);border-left:4px solid var(--bad)"><b>⚠️ Jiddiy ogohlantirish.</b> Ta'lim xizmatlari shartnomasining <b>5.2-bandiga</b> ko'ra, to'lov joriy oyning 5-sanasigacha amalga oshirilmasa, maktab shartnomani <b>bir tomonlama bekor qilish huquqiga</b> ega; bunda shartnoma bekor qilinishi to'lanmagan qismni to'lashdan ozod qilmaydi.</p>
  <p style="margin:8px 0 0;padding:10px 12px;border-radius:10px;background:rgba(201,42,42,.14);border-left:4px solid #c92a2a"><b>⛔ Agar to'lov <u>${mn}, dushanba</u> kunigacha amalga oshirilmasa</b>, maktabning kirish-chiqish qurilmasi (turniket) to'lov qilmagan o'quvchini tanib o'tkazmaydi va <b>farzandingiz dars mashg'ulotlarida qatnasha olmaydi</b>. Shuningdek, <b>Yuksalish ilovasida farzandingiz haqidagi ma'lumotlarni ko'rish cheklanishi mumkin</b>. Iltimos, to'lovni zudlik bilan amalga oshiring yoki maktab ma'muriyati bilan bog'laning.</p>`};
+function payPopup(){try{const m=$('view').querySelector('[data-pw]');if(!m||document.querySelector('.mwhy'))return;const td=nowT().d;if(localStorage.getItem('ysh_payw')==td)return;
+ const c=m.closest('.card'),f=c&&c.querySelector('.fbd'),body=(f||c).innerHTML.replace(/<span data-pw="1" hidden><\/span>/,'');
+ const o=modal(`<div style="border-left:5px solid #c92a2a;padding-left:12px"><h3 style="margin:0 0 8px;color:#c92a2a">⚠️ To'lov bo'yicha jiddiy ogohlantirish</h3><div class="payw" style="border:0;background:none;padding:0">${body}</div></div><div class="top" style="margin-top:12px"><button class="btn" data-no>Tushundim</button></div>`);
+ o.addEventListener('click',()=>{try{localStorage.setItem('ysh_payw',td)}catch(e){}},true)}catch(e){}}
 const PAY_DUE=5,PAY_MONTHS=[9,10,11,12,1,2,3,4,5];
 // Ota-onaga eslatilmaydigan oylar (2026-yil sentyabr va oktyabr): to'lanmagan bo'lsa ham ro'yxatda va ogohlantirishda chiqmaydi
 const PAY_SKIP=['2026-09','2026-10'];
@@ -726,7 +730,7 @@ async function payInfo(){const c=S.kc||{};if(!c.id||c.kind=='rep'||!ME.student_i
  const late=months.filter(k=>!(pm[k]&&pm[k].paid)).map(k=>({k,d:Math.floor((today-day(k+'-'+String(PAY_DUE).padStart(2,'0')))/864e5)})).filter(x=>x.d>=0);
  const kid=esc(S.kn||'');
  S.payH={kid:S.kn||'',cls:clsLbl(c),rows:months.map(k=>({m:lbl(k),paid:!!(pm[k]&&pm[k].paid),on:(pm[k]&&pm[k].paid_on)||''}))};
- const b=late.length?`<div class="card payw"><b>${ic('card')}To'lov eslatmasi</b><p>Hurmatli ota-ona! <b>${kid}</b> uchun quyidagi oylar to'lovi hali qayd etilmagan:</p>
+ const b=late.length?`<div class="card payw" data-pw="1"><b>${ic('card')}To'lov eslatmasi</b><p>Hurmatli ota-ona! <b>${kid}</b> uchun quyidagi oylar to'lovi hali qayd etilmagan:</p>
   <ul>${late.map(x=>`<li><b>${lbl(x.k)}</b> — ${x.d?`<span class="lt">${x.d} kun kechikmoqda</span>`:"bugun to'lov kuni"}</li>`).join('')}</ul>
   <p class="mut">To'lov har oyning ${PAY_DUE}-sanasigacha amalga oshiriladi. To'lagan bo'lsangiz, maktab ma'muriyati qayd etgach, eslatma o'zi yo'qoladi.</p>${payW52()}</div>`:'';
  S.payKids=[{full_name:S.kn||'',cls:clsLbl(c),rows:S.payH.rows}];const tb=payTable(S.payH.rows,0,`To'lovlar tarixi (${sy}–${sy+1} o'quv yili)`);
@@ -789,7 +793,7 @@ async function parentAll(){const t=nowT(),y=+t.d.slice(0,4),mo=+t.d.slice(5,7),s
   +(good.length?`<div class="card goodw"><b>${ic('star')}Tabriklaymiz: yaxshi natijalar</b><ul>${good.map(ml).join('')}</ul></div>`:'');
  // 3. To'lov eslatmasi (asosiy sinf uchun, har bir farzandga alohida)
  const late=E.filter(e=>e.late.length);
- const nl=late.reduce((a,k)=>a+k.late.length,0),pr=late.length?fold(`${ic('card')}To'lov eslatmasi`,`<span class="bdg r">❌ ${nl} oy to'lanmagan</span>`,`<p>Hurmatli ota-ona! Quyidagi to'lovlar hali qayd etilmagan:</p>
+ const nl=late.reduce((a,k)=>a+k.late.length,0),pr=late.length?fold(`${ic('card')}To'lov eslatmasi`,`<span class="bdg r">❌ ${nl} oy to'lanmagan</span>`,`<span data-pw="1" hidden></span><p>Hurmatli ota-ona! Quyidagi to'lovlar hali qayd etilmagan:</p>
   ${late.map(k=>`<p style="margin:8px 0 2px"><b>${esc(k.full_name)}</b> <span class="mut">(${esc(k.cls)})</span></p><ul>${k.late.map(lateLi).join('')}</ul>`).join('')}
   <p class="mut">To'lov har oyning ${PAY_DUE}-sanasigacha, har bir farzand uchun alohida amalga oshiriladi. To'lagan bo'lsangiz, maktab qayd etgach, eslatma o'zi yo'qoladi.</p>${payW52()}`,'payw'):'';
  // 4. Farzandlarim: har birining sinfi, fan guruhlari, to'garaklari va repetitorlari
@@ -899,7 +903,7 @@ async function render(){
   let html;if(!X&&!P)html='<div class="card">Ma\'lumotni o\'qib bo\'lmadi. Sahifani yangilang.</div>';
   else if(S.pv)html=pSection(S.pv,X,P,hp,hf,hb);
   else{const pi=P||await payInfo().catch(()=>({b:'',t:''}));html=X?pHome(X,P,hp,ck)+(P?'':pi.b+pi.t):pi.b+pi.t+hf}
-  if(tk==S.rt){$('view').innerHTML=html;if(!S.pv)pgrTick();if(S.pv=='reyting'||(!S.pv&&ME.role=='parent'))rkFill();if(!S.pv)jadTick();wkGo();pwGate().then(sh=>{if(!sh)pushGate().catch(()=>{})},()=>pushGate().catch(()=>{}))}pPing();return}
+  if(tk==S.rt){$('view').innerHTML=html;if(!S.pv)payPopup();if(!S.pv)pgrTick();if(S.pv=='reyting'||(!S.pv&&ME.role=='parent'))rkFill();if(!S.pv)jadTick();wkGo();pwGate().then(sh=>{if(!sh)pushGate().catch(()=>{})},()=>pushGate().catch(()=>{}))}pPing();return}
  if(!BUX()){const cc=$('calc');if(cc)cc.remove()}
  if(BUX()){$('chips').innerHTML='';$('side').innerHTML='';document.body.classList.remove('hs-side');$('view').innerHTML='<div class="ld"><i class="spin"></i>Yuklanmoqda…</div>';let h='';
   try{h=await payView()}catch(e){h='<div class="card">Ma\'lumotni o\'qib bo\'lmadi. Sahifani yangilang.</div>'}

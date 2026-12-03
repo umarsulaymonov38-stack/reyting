@@ -83,12 +83,8 @@ notify pgrst, 'reload schema';
 select public.yk_tabiiy_guruh() as natija;
 
 -- 7-sinflarda Tabiiy fan kerak emas: agar avval yaratilgan bo'lsa — baho qo'yilmagan 7-sinf Tabiiy fan guruhlarini olib tashlash (bahosi borlari qoladi):
-create temp table _t7 on commit drop as
-  select s.id as sid, c.id as cid from public.students s join public.classes c on c.id = s.class_id
-   where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7
-     and not exists (select 1 from public.daily_scores d where d.student_id = s.id);
-delete from public.student_links where gid in (select sid::text from _t7);
-delete from public.student_private where student_id in (select sid from _t7);
-delete from public.students where id in (select sid from _t7);
+delete from public.student_links where gid in (select x.id::text from (select s.id from public.students s join public.classes c on c.id = s.class_id where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7 and not exists (select 1 from public.daily_scores d where d.student_id = s.id)) x);
+delete from public.student_private where student_id in (select s.id from public.students s join public.classes c on c.id = s.class_id where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7 and not exists (select 1 from public.daily_scores d where d.student_id = s.id));
+delete from public.students where id in (select s.id from public.students s join public.classes c on c.id = s.class_id where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7 and not exists (select 1 from public.daily_scores d where d.student_id = s.id));
 delete from public.classes c where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7
    and not exists (select 1 from public.students s where s.class_id = c.id);

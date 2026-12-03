@@ -1,4 +1,4 @@
--- Yangilanish 97: 5-, 6- va 7-sinflar uchun har bir sinfga ALOHIDA «Tabiiy fan» guruhi.
+-- Yangilanish 97: 5- va 6-sinflar uchun har bir sinfga ALOHIDA «Tabiiy fan» guruhi.
 --   Masalan «5-A Samarqandiy» → guruh «5-A Samarqandiy Tabiiy fan». O'quvchilar asosiy sinfdan KO'CHIRILADI
 --   va asosiy farzandga bog'lanadi (guruh baholari ota-ona profilida va reytingda ko'rinadi).
 --   O'qituvchi ikkita jihatni baholaydi: «Uyga vazifa» va «Sinfdagi faollik»; umumiy baho — ikkalasining o'rtachasi.
@@ -20,7 +20,7 @@ begin
     select c.id, c.name, coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) as gr
       from public.classes c
      where c.kind is distinct from 'rep' and coalesce(c.grp, '') = '' and coalesce(c.subject, '') !~* '^(arab|koreys)'
-       and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) between 5 and 7
+       and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) between 5 and 6
   loop
     mlabel := replace((regexp_match(m.name, '^\s*(\d+\s*-\s*[A-Za-zА-Яа-я])'))[1], ' ', '');
     if mlabel is null then mlabel := split_part(btrim(m.name), ' ', 1); end if;
@@ -82,11 +82,13 @@ grant execute on function public.yk_tabiiy_guruh() to authenticated;
 notify pgrst, 'reload schema';
 select public.yk_tabiiy_guruh() as natija;
 
--- Agar avval Geografiya guruhlari yaratilgan bo'lsa — baho qo'yilmagan Geografiya guruhlarini olib tashlash (bahosi borlari qoladi):
-delete from public.student_links where gid in (select s.id::text from public.students s join public.classes c on c.id = s.class_id
-   where c.subject = 'Geografiya' and not exists (select 1 from public.daily_scores d where d.student_id = s.id));
-delete from public.student_private where student_id in (select s.id from public.students s join public.classes c on c.id = s.class_id
-   where c.subject = 'Geografiya' and not exists (select 1 from public.daily_scores d where d.student_id = s.id));
-delete from public.students where id in (select s.id from public.students s join public.classes c on c.id = s.class_id
-   where c.subject = 'Geografiya' and not exists (select 1 from public.daily_scores d where d.student_id = s.id));
-delete from public.classes c where c.subject = 'Geografiya' and not exists (select 1 from public.students s where s.class_id = c.id);
+-- 7-sinflarda Tabiiy fan kerak emas: agar avval yaratilgan bo'lsa — baho qo'yilmagan 7-sinf Tabiiy fan guruhlarini olib tashlash (bahosi borlari qoladi):
+create temp table _t7 on commit drop as
+  select s.id as sid, c.id as cid from public.students s join public.classes c on c.id = s.class_id
+   where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7
+     and not exists (select 1 from public.daily_scores d where d.student_id = s.id);
+delete from public.student_links where gid in (select sid::text from _t7);
+delete from public.student_private where student_id in (select sid from _t7);
+delete from public.students where id in (select sid from _t7);
+delete from public.classes c where c.subject = 'Tabiiy fan' and coalesce(c.grade, nullif(substring(c.name from '^\s*(\d+)'), '')::int) = 7
+   and not exists (select 1 from public.students s where s.class_id = c.id);

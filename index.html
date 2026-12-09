@@ -1471,7 +1471,7 @@ const ASEC={coins:['award','#d4a017',"Tanga reytingi","Kunlik tangalar, ＋/− 
  pay:['card','#0c8599',"To'lov","Oylik to'lovlar va eslatmalar"],menu:['food','#e8590c',"Taomnoma","Kunlik ovqatlanish menyusi"],bk:['down','#495057',"Zaxira nusxa","Barcha ma'lumotlarni yuklab olish"]};
 const AGRP=[["O'quv jarayoni",['live','coins','mrep','mgr','mtop','cls','tch','stf','trt','stand','gap']],["Davomat nazorati",['abs','late','leave','tkb']],["Ota-onalar bilan ishlash",['ota','nopush','pwr','fb']],["Moliya va xo'jalik",['pay','menu','bk']]];
 const aView=k=>({coins:coinsView,mtop:mtopView,mgr:mgrView,mrep:mrepView,nopush:npView,pwr:pwrView,stf:stfView,live:liveView,gap:gapView,abs:absView,late:lateView,leave:leaveView,tkb:tkbView,pay:payView,tch:tView,trt:ratingView,stand:standView,menu:menuView,fb:fbView,ota:otaView,bk:async()=>bkCard()})[k];
-const stTabs=()=>`<div class="top" style="gap:8px;flex-wrap:wrap">${[['top','🏆 Maktab TOP-10'],['coin','🏅 Tangalar'],['cls','📊 Sinflar statistikasi'],['stu',"👥 Sinf bo'yicha o'quvchilar"]].map(([k,t])=>`<button class="tab ${(S.stt||'top')==k?'on':''}" data-stt="${k}">${t}</button>`).join('')}<input type="month" id="stmSel" value="${S.stm}" max="${today.slice(0,7)}" style="margin-left:auto"></div>`;
+const stTabs=()=>`<div class="top" style="gap:8px;flex-wrap:wrap">${[['top','🏆 Maktab TOP-10'],['cls','📊 Sinflar statistikasi'],['stu',"👥 Sinf bo'yicha o'quvchilar"]].map(([k,t])=>`<button class="tab ${(S.stt||'top')==k?'on':''}" data-stt="${k}">${t}</button>`).join('')}<input type="month" id="stmSel" value="${S.stm}" max="${today.slice(0,7)}" style="margin-left:auto"></div>`;
 const MDL=['🥇','🥈','🥉'];
 async function standView(){S.stm=S.stm||today.slice(0,7);const tb=S.stt||'top';if(tb=='stu'){const h=await standStu();return h.replace('<div class="card"><div class="top"','<div class="card">'+stTabs()+'<div class="top"')}
  const mo=S.stm+'-01',miss=e=>`<div class="card">${stTabs()}<p class="mut">${/school_top|class_stats|yk_month_tot|school_coins/.test(e.message||'')?"Avval Supabase'da <b>yangilanish-90</b> va <b>91</b> ni ishga tushiring.":esc(netMsg(e))}</p></div>`;
@@ -1494,8 +1494,8 @@ async function standStu(){const M=CL.filter(c=>[1,2].includes(grpOf(c))).sort(cl
  const sel=`<select class="fld" id="stcSel" style="width:auto;max-width:100%">${GR.filter(g=>[1,2].includes(g[0])).map(g=>`<optgroup label="${esc(g[1])}">${M.filter(c=>grpOf(c)==g[0]).map(c=>`<option value="${c.id}" ${c.id==S.stc?'selected':''}>${esc(clsLbl(c))}</option>`).join('')}</optgroup>`).join('')}</select>`;
  const msel=`<input type="month" id="stmSel" value="${S.stm}" max="${today.slice(0,7)}">`;
  const coinB=p=>{const c=coinOf(p);return c?`<span class="stcoin ${c[2]}">${coinI(c,20)} ${c[0]}</span>`:'<span class="mut">—</span>'};
- const body=rows.length?`<div class="wrap"><table><tr><th>Sinf o'rni</th><th class="l">F.I.Sh</th><th>Ball</th><th>Foiz</th><th>Tanga</th><th>Maktabda</th></tr>${rows.map(r=>`<tr><td class="tot">${MD3[r.class_rank-1]||r.class_rank}</td><td class="l">${esc(r.name)}</td><td class="tot">${r.total}<small class="mut">/620</small></td><td>${r.pct}%</td><td>${coinB(+r.pct)}</td><td class="tot"><b>${r.school_rank}</b></td></tr>`).join('')}</table></div>`:`<p class="mut">Bu oyda ball qo'yilmagan.</p>`;
- return `<div class="card"><div class="top" style="flex-wrap:wrap;gap:10px">${sel}</div><p class="mut">Oylik ball <b>620</b> dan. Tanga: 🥇 Oltin ≥90%, 🥈 Kumush ≥80%, 🥉 Bronza ≥70%. «Maktabda» — butun maktab bo'yicha o'rin.</p>${body}</div>`}
+ const body=rows.length?`<div class="wrap"><table><tr><th>Sinf o'rni</th><th class="l">F.I.Sh</th><th>Ball</th><th>Foiz</th><th>Maktabda</th></tr>${rows.map(r=>`<tr><td class="tot">${MD3[r.class_rank-1]||r.class_rank}</td><td class="l">${esc(r.name)}</td><td class="tot">${r.total}<small class="mut">/620</small></td><td>${r.pct}%</td><td class="tot"><b>${r.school_rank}</b></td></tr>`).join('')}</table></div>`:`<p class="mut">Bu oyda ball qo'yilmagan.</p>`;
+ return `<div class="card"><div class="top" style="flex-wrap:wrap;gap:10px">${sel}</div><p class="mut">Oylik ball <b>620</b> dan.  «Maktabda» — butun maktab bo'yicha o'rin.</p>${body}</div>`}
 // Jonli darslar: har bir sinfda hozir qaysi dars ketayotgani (dars jadvaliga ko'ra), 30 soniyada yangilanadi
 function liveState(list,now){if(!list||!list.length)return{k:'none',t:"Bugun dars yo'q"};
  const L=list.filter(l=>!l.lunch),lu=list.filter(l=>l.lunch),first=L[0],last=L[L.length-1];
@@ -1915,7 +1915,7 @@ async function parentData(){const mm=S.month.split('-'),a=S.month+'-01',b=S.mont
  X.s.baho=r?`${r.total} ball · sinfda ${r.class_rank}-o'rin`:'';
  X.krit=(g?bbStat(rows):'')+critCard(c,rows,sub);X.cnt=critCount(c,rows,sub);if(g)X.cnt.b+=rows.filter(x=>x.beh_band&&+x.behavior>2).length;X.fan=await subjCard(a,b).catch(()=>'');
  const gr=sub.filter(x=>x.grade!=null);X.s.fan=gr.length?`O'rtacha baho: ${Math.round(gr.reduce((q,x)=>q+ +x.grade,0)/gr.length*10)/10}`:'';
- if(!g){X.tanga=await coinCard(rows,a,b).catch(()=>'');X.oylar=await kidMonths().catch(()=>'');
+ if(!g){X.oylar=await kidMonths().catch(()=>'');
   const t=rows.reduce((q,x)=>q+sumBy(x,crOf(c)),0),cs=coinState(t,1);X.s.tanga=cs.won?`${cs.won[0]} tanga yutildi`:cs.nx?`${cs.nx[0]}gacha ${cs.prog}%`:''}
  if(kind!='r'){const t=nowT().d,menu=await q(sb.from('menu').select('id,day,meal,name').gte('day',t).neq('meal','Haftalik').order('day').order('id').limit(30)).catch(()=>[]),wk=await q(sb.from('menu').select('id,day,meal,name').eq('meal','Haftalik').order('day',{ascending:false}).limit(1)).catch(()=>[]);await menuPh(menu.concat(wk));const days={};menu.forEach(m=>(days[m.day]=days[m.day]||[]).push(m));
   const dish=m=>`<div class="top mdish">${m.photo?`<img class="cl" style="height:72px;width:72px;object-fit:cover;border-radius:12px" src="${m.photo}" alt="">`:`<span class="cl ph">${ic('food')}</span>`}<div><b>${esc(m.meal)}</b><br><span style="white-space:pre-line">${esc(m.name)}</span></div></div>`,
@@ -2196,7 +2196,7 @@ async function monthsCard(){const{sy,out}=syMonths(),cur=nowT().d.slice(0,7);
  const st=(await q(sb.from('students').select('id,full_name').eq('class_id',S.cls).order('slot'))).filter(x=>x.full_name.trim()),M={};
  (data||[]).forEach(r=>(M[r.student_id]=M[r.student_id]||{})[String(r.month).slice(0,7)]=+r.total);
  const rows=st.map(x=>({n:x.full_name,m:M[x.id]||{},y:out.reduce((a,k)=>a+((M[x.id]||{})[k]||0),0)})).sort((a,b)=>b.y-a.y||a.n.localeCompare(b.n,'uz'));
- const cell=(v,k)=>{if(v==null)return '<span class="mut">—</span>';const p=v/OY_MAX*100,c=k<cur?coinOf(p):null;return`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:2px;background:${bandOf(p)[1]};display:inline-block"></i>${v}${c?coinI(c,18):''}</span>`};
+ const cell=(v,k)=>{if(v==null)return '<span class="mut">—</span>';const p=v/OY_MAX*100,c=null;return`<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:2px;background:${bandOf(p)[1]};display:inline-block"></i>${v}${c?coinI(c,18):''}</span>`};
  S.mon={out,rows,cur};
  return `<div class="card"><b>${ic('cal')}Oylar kesimida ballar — ${sy}–${sy+1} o'quv yili</b><p class="mut">Har oy ${OY_MAX} balldan hisoblanadi va yangi oy 0 dan boshlanadi; o'tgan oylar natijasi saqlanib turadi. Joriy oy — davom etmoqda.</p>
  <div class="wrap"><table><tr><th>№</th><th class="l">F.I.Sh</th>${out.map(k=>`<th>${MON[+k.slice(5)-1].slice(0,3)}${k==cur?'*':''}</th>`).join('')}<th>Jami</th></tr>

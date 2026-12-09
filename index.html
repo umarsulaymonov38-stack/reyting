@@ -1682,16 +1682,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('#mgPdf,.mgp');if
 document.addEventListener('change',e=>{if(e.target.id=='mgm'&&e.target.value){S.mrm=e.target.value;render()}});
 // ===== Umumiy TOP-3: 5 ko'rsatkich (Kitob, Odob, Yaxshilik, Matematika, Ingliz tili) birgalikda — sinf darajasi yoki har bir sinf bo'yicha =====
 const MTK=[['book',"Kitob"],['beh','Odob'],['kind','Yaxshilik'],['mat','Matem.'],['eng','Ingliz']];
-function mtScore(r){const c={book:r.book_days>0?r.book_sum/r.book_days*10:null,beh:r.beh_days>0?r.beh_sum/r.beh_days*10:null,kind:r.kind_days>0?r.kind_sum/r.kind_days*10:null,mat:r.mat_n>0?(+r.mat_avg)*20:null,eng:r.eng_n>0?(+r.eng_avg)*20:null};
- Object.keys(c).forEach(k=>{if(c[k]!=null)c[k]=Math.max(0,Math.min(100,c[k]))});const v=Object.values(c).filter(x=>x!=null);return{c,n:v.length,t:v.length>=3?v.reduce((a,b)=>a+b,0)/v.length:null}}
-function mtGroups(rows,mode){const cm=Object.fromEntries(CL.map(x=>[x.id,x])),g={};
- rows.forEach(r=>{const c=cm[r.class_id];if(!c)return;const gr=gradeOf(c);if(gr<1||gr>11)return;const key=mode=='class'?'c'+c.id:'g'+gr,sc=mtScore(r);if(sc.t==null)return;(g[key]=g[key]||{gr,cid:c.id,title:mode=='class'?clsLbl(c):gr+'-sinflar',sub:mode=='class'?'':'',list:[]}).list.push({r,sc,cls:clsLbl(c)})});
+function mtScore(r,D){const pct=(sum)=>D>0?sum/(D*10)*100:null,c={book:pct(+r.book_sum||0),beh:pct(+r.beh_sum||0),kind:pct(+r.kind_sum||0),mat:r.mat_n>0?(+r.mat_avg)*20:null,eng:r.eng_n>0?(+r.eng_avg)*20:null};
+ Object.keys(c).forEach(k=>{if(c[k]!=null)c[k]=Math.max(0,Math.min(100,c[k]))});
+ const any=(+r.book_days||0)+(+r.beh_days||0)+(+r.kind_days||0)+(+r.mat_n||0)+(+r.eng_n||0)>0,v=Object.values(c).filter(x=>x!=null);
+ return{c,n:v.length,t:any&&v.length>=3?v.reduce((a,b)=>a+b,0)/v.length:null}}
+function mtGroups(rows,mode){const cm=Object.fromEntries(CL.map(x=>[x.id,x])),g={},D=Math.max(0,...rows.map(r=>Math.max(+r.book_days||0,+r.beh_days||0,+r.kind_days||0)));
+ rows.forEach(r=>{const c=cm[r.class_id];if(!c)return;const gr=gradeOf(c);if(gr<1||gr>11)return;const key=mode=='class'?'c'+c.id:'g'+gr,sc=mtScore(r,D);if(sc.t==null)return;(g[key]=g[key]||{gr,cid:c.id,title:mode=='class'?clsLbl(c):gr+'-sinflar',sub:mode=='class'?'':'',list:[]}).list.push({r,sc,cls:clsLbl(c)})});
  return Object.values(g).sort((a,b)=>a.gr-b.gr||(a.title<b.title?-1:1)).map(x=>{x.list.sort((p,q)=>q.sc.t-p.sc.t||q.sc.n-p.sc.n||String(p.r.full_name).localeCompare(q.r.full_name,'uz'));
   let rk=0,prev=null;x.list.forEach((e,i)=>{if(e.sc.t!==prev){rk=i+1;prev=e.sc.t}e.rk=rk});x.top=x.list.filter(e=>e.rk<=3).slice(0,5);x.total=x.list.length;return x})}
 function mtTbl(x){const pc=v=>v==null?'<span class="wm">—</span>':Math.round(v)+'%';
  return `<table class="mtt"><tr><th>O'rin</th><th class="l">O'quvchi</th>${x.title.includes('sinflar')?'<th>Sinf</th>':''}${MTK.map(k=>`<th>${k[1]}</th>`).join('')}<th>Umumiy</th></tr>${x.top.map(e=>`<tr class="mt${e.rk}"><td class="mr">${MDL[e.rk-1]||e.rk}</td><td class="l"><b>${esc(e.r.full_name)}</b></td>${x.title.includes('sinflar')?`<td>${esc(e.cls)}</td>`:''}${MTK.map(k=>`<td>${pc(e.sc.c[k[0]])}</td>`).join('')}<td class="mtot">${e.sc.t.toFixed(1)}</td></tr>`).join('')}</table>`}
 function mtPdfHtml(G,mode){return G.map(x=>`<div class="blk"><div class="bt cls">🏆 ${esc(x.title.toUpperCase())}${mode=='class'?'':' O\'RTASIDA'} — eng yaxshi 3 o'quvchi <span style="font-weight:600;font-size:13px;color:#475569">(${x.total} ta o'quvchi hisobga olindi)</span></div>${mtTbl(x)}</div>`).join('')
- +`<p class="wnote">Umumiy ball — 5 ko'rsatkich foizlarining o'rtachasi: Kitob o'qish, Odob, Ota-onaga yaxshilik (kunlik o'rtacha ball ÷ 10), Matematika va Ingliz tili (oylik o'rtacha baho ÷ 5). Kamida 3 ta ko'rsatkichda ma'lumot bo'lgan o'quvchilar hisobga olinadi; ma'lumoti yo'q ko'rsatkich o'rtachaga kirmaydi. Teng bo'lsa — ko'proq ko'rsatkichi bor o'quvchi, so'ng alifbo.</p>`}
+ +`<p class="wnote">Umumiy ball — 5 ko'rsatkich foizlarining o'rtachasi. Kitob o'qish, Odob, Ota-onaga yaxshilik — oylik JAMI ball (oyda mumkin bo'lgan eng ko'pi: o'quv kunlari × 10 ning foizi), shuning uchun kam qatnashgan o'quvchining bali kamroq bo'ladi. Matematika va Ingliz tili — shu oydagi baholarning o'rtachasi (÷ 5). Teng bo'lsa — ko'proq ko'rsatkichi bor o'quvchi, so'ng alifbo.</p>`}
 async function mtopView(){S.mrm=S.mrm||today.slice(0,7);S.mtm=S.mtm||'grade';let rows=[];
  try{const{data,error}=await sb.rpc('monthly_report',{p_month:S.mrm+'-01'});if(error)throw error;rows=data||[]}
  catch(e){return `<div class="card"><p class="mut">${/monthly_report/.test(e.message||'')?"Avval Supabase'da <b>yangilanish-99</b> ni ishga tushiring.":esc(netMsg(e))}</p></div>`}

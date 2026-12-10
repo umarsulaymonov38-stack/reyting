@@ -1762,7 +1762,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id=='cnmo'&&t.value
 // Ota-ona bosh sahifasi: katta jonli tanga kartasi (har 45 soniyada yangilanadi)
 let _cnT=0;
 async function coinHome(){const el=$('cnhome');if(!el||!ME.student_id)return;const mo=today.slice(0,7);let D;
- try{const{data,error}=await sb.rpc('coin_student',{p_sid:ME.student_id,p_month:mo+'-01'});if(error)throw error;D=data}catch(e){el.style.display='none';return}
+ try{const{data,error}=await sb.rpc('coin_student',{p_sid:ME.student_id,p_month:mo+'-01'});if(error)throw error;D=data}catch(e){const miss=/coin_student|PGRST202|schema cache/.test((e.message||'')+(e.code||''));el.innerHTML=`<div class="cnh1"><span class="cncoin">🪙</span><div><small>Tanga hisobi</small><div style="font:700 15px system-ui;margin-top:4px">${miss?'Tez orada yoqiladi — administrator yangilanishni ishga tushirishi kerak.':'Vaqtincha yuklanmadi. Sahifani yangilang.'}</div></div></div>`;return}
  const td=(D.days||[]).find(x=>x.day==today),last=(D.days||[]).slice(0,7).reverse(),mx=Math.max(10,...last.map(x=>+x.tot||0));
  el.innerHTML=`<div class="cnh1"><span class="cncoin">🪙</span><div><small>${MON[+mo.slice(5)-1]} oyidagi tanga</small><div class="cnbig">${f1(D.total)}</div></div><div class="cntd"><small>Bugun</small><b>${td?'+'+f1(td.tot):'—'}</b><span class="cnlive"><i></i>jonli</span></div></div>${last.length?`<div class="cnbars">${last.map(x=>`<div title="${x.day}"><i style="height:${Math.max(4,Math.round((+x.tot||0)/mx*44))}px"></i><small>${x.day.slice(8)}</small></div>`).join('')}</div>`:''}<div class="cnmore">Batafsil: kunlik hisob, so'rovnoma, o'qituvchi yozuvlari ›</div>`;
  clearTimeout(_cnT);_cnT=setTimeout(()=>{if($('cnhome'))coinHome()},45000)}

@@ -1,6 +1,6 @@
 -- Yangilanish 100: TANGA TIZIMI (eski 620 ballik tizim bilan PARALLEL ishlaydi, uni almashtirmaydi).
 --   Kunlik tanga (eng ko'pi 10) mavjud kiritishlardan AVTOMATIK hisoblanadi:
---     maktabga keldi +0,5 (turniket) · kitob o'qish ball×0,2 (≤2) · odob ball×0,25 (≤2,5) ·
+--     maktabga keldi +0,5 (turniket) · kitob: 1–5 ball→1, 6–8→1,5, 9–10→2 · odob ball×0,25 (≤2,5) ·
 --     Matematika / Ingliz tili: uyga vazifa va faollik o'rtachasi bo'yicha pog'onali (5→5, 4→4, 3→2,5, 2→1, 1→0),
 --     odob shu kuni 8 dan past bo'lsa 0.
 --   Haftalik «Ota-onaga yaxshilik» so'rovnomasi: juma–yakshanba kunlari ichida javob berilsa +2, berilmasa −1.
@@ -146,7 +146,7 @@ language sql stable security definer set search_path = public as $$
   calc as (
     select dd.sid, dd.day,
            case when d.att = 1 then 0.5 else 0 end as kelish,
-           least(2, coalesce(d.book, 0) * 0.2) as kitob,
+           case when coalesce(d.book, 0) <= 0 then 0::numeric when d.book <= 5 then 1::numeric when d.book <= 8 then 1.5::numeric else 2::numeric end as kitob,
            least(2.5, coalesce(d.behavior, 0) * 0.25) as odob,
            case when d.behavior is null or d.behavior >= 8 then coalesce((select max(public.coin_g(sc.a)) from sc where sc.kid = dd.sid and sc.day = dd.day and sc.sj = 'm'), 0) else 0 end as mat,
            case when d.behavior is null or d.behavior >= 8 then coalesce((select max(public.coin_g(sc.a)) from sc where sc.kid = dd.sid and sc.day = dd.day and sc.sj = 'e'), 0) else 0 end as eng
